@@ -1,6 +1,7 @@
 # Qué cuenta como archivo de secretos y qué comandos lo exponen.
 # Lo carga guard-secrets.sh, que define block() y CWD.
 # shellcheck shell=bash
+# shellcheck disable=SC2034  # variables que usa guard-secrets.sh
 
 SAFE_NAME='\.env([._-][a-z0-9_-]+)*\.(example|sample|template|dist|ts|js|mjs|md)([^a-z0-9_-]|$)'
 ENV_NAME='(^|[^a-z0-9_.-])\.env(rc)?([._-][a-z0-9_-]+)*\.?([^a-z0-9_.-]|$)'

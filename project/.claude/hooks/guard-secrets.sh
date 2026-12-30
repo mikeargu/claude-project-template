@@ -11,6 +11,7 @@
 # Las reglas están en lib/secret-rules.sh.
 set -uo pipefail
 # Un fallo del propio guard también bloquea: cualquier salida que no sea 0 pasa a 2.
+status=0
 trap 'status=$?; [[ $status -eq 0 ]] || exit 2' EXIT
 
 block() {
