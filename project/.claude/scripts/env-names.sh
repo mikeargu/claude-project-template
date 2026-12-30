@@ -7,8 +7,9 @@ set -euo pipefail
 
 # Sigue el valor de línea en línea (comillas, claves PEM, JSON, "\" final): el texto
 # de una continuación nunca se confunde con un nombre ni se imprime.
+# LC_ALL=C: por bytes, para reconocer el BOM sea cual sea el idioma del sistema.
 names() {
-  awk '
+  LC_ALL=C awk '
     # Comilla que queda abierta tras leer s, si empezó con q abierta ("" = ninguna).
     function still_open(s, q,   i, c) {
       for (i = 1; i <= length(s); i++) {

@@ -39,6 +39,8 @@ leaks 'my.key="x\nFAKE4=\n"\nFIN=1\n' 'nombre con punto'
 leaks 'MY-KEY="x\nFAKE5=\n"\nFIN=1\n' 'nombre con guion'
 leaks 'A: "x\nFAKE6=\n"\nFIN=1\n' 'estilo YAML'
 leaks '\357\273\277A="x\nFAKE7=\n"\nFIN=1\n' 'BOM inicial'
+(export LC_ALL=en_US.UTF-8; printf '\357\273\277A="x\nFAKE7=\n"\nFIN=1\n' > "$WORK/bom"; "$CMD" "$WORK/bom" > "$WORK/bom.out" 2>/dev/null)
+expect_rc $'A\nFIN' "$(cat "$WORK/bom.out")" "BOM inicial con idioma UTF-8"
 leaks 'K=-----BEGIN PRIVATE KEY-----\nMIIFAKEBODY\nFAKE8=\n-----END PRIVATE KEY-----\nFIN=1\n' 'PEM sin comillas'
 leaks "A='it'\\\\''s\nFAKE9=\nz'\nFIN=1\n" 'comillas pegadas'
 leaks 'A="""\nFAKE10=\n"""\nFIN=1\n' 'comillas triples'
