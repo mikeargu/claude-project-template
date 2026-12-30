@@ -1,7 +1,7 @@
 # Modelo de dominio
 
-<!-- Ejemplo de convención propia del proyecto: vocabulario y reglas de negocio
-     que Claude necesita para no inventar nombres ni romper invariantes. -->
+<!-- Convención propia de este proyecto: vocabulario y reglas de negocio que no se
+     deducen del código. -->
 
 ## Glosario
 - **Workspace** — un equipo. Tiene un plan (`free` | `team`) y miembros.

@@ -5,10 +5,15 @@ status: active
 tags: []
 ---
 <!--
-QUÉ PONER: una entrada por decisión técnica, la más reciente arriba, con fecha,
-qué se decidió, por qué y qué alternativas se descartaron. /preserve las agrega.
+Una entrada por decisión, la más reciente arriba. /preserve las agrega.
+
+## AAAA-MM-DD — <decisión en una frase>
+- **Contexto:** qué obligó a decidir
+- **Decisión:** qué se eligió y por qué
+- **Descartado:** alternativa y razón
+- **Se revisa si:** qué dato cambiaría la decisión
 -->
 
-## {{DATE}} — Setup inicial de Claude Code
-Proyecto creado desde claude-project-template. Convenciones en
-.claude/conventions/ (@importadas en CLAUDE.md); memoria larga en este vault.
+## {{DATE}} — Configuración de agentes desde claude-project-template
+- **Contexto:** arrancar con reglas, permisos y verificación compartidos.
+- **Decisión:** las reglas viven en `.claude/` del repo; aquí van historia y decisiones.

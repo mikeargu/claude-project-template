@@ -1,3 +1,8 @@
+---
+paths:
+  - "**/*.tsx"
+  - "**/*.css"
+---
 # Tokens de color (Tailwind custom)
 - `surface` → #FAFAF7 (fondo principal)
 - `surface-raised` → #FFFFFF (tarjetas, modales)
@@ -22,3 +27,9 @@
 - Contraste mínimo 4.5:1 para texto (usar `ink` sobre `surface`, nunca `ink-muted` en texto pequeño)
 - Touch targets: mínimo 44×44px en móvil
 - Foco visible en todo elemento interactivo (`ring-2 ring-accent`)
+
+# Evitar
+- Fondos crema más oscuros que `surface`, degradados y sombras de color
+- Palabras en cursiva o de color dentro de un título
+- Etiquetas numeradas ("01 / 02") y texto monoespaciado fuera del código
+- Botones píldora: el radio es siempre `rounded-md`

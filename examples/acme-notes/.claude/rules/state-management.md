@@ -1,3 +1,8 @@
+---
+paths:
+  - "src/stores/**"
+  - "src/components/**"
+---
 # Estado — qué vive dónde
 
 | Tipo de estado | Dónde | Ejemplo |

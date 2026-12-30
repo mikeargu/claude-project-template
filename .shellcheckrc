@@ -1,0 +1,3 @@
+# SC2088: tildes in quotes are intentional; they are matched or printed, never expanded.
+# SC1090, SC1091: sourced paths are computed at run time.
+disable=SC2088,SC1090,SC1091

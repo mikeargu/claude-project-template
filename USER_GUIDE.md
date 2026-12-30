@@ -1,164 +1,93 @@
-# User Guide — Setting up a project with this template (AI-assisted)
+# User guide: set up a project with an AI assistant
 
-This guide is for **you**, the person setting up the project. An AI assistant
-(Claude Code, Codex, or similar) does the heavy lifting: it inspects your repo,
-asks you what it can't figure out, runs the installer, and fills every file.
-Your job is to answer its questions and review the result.
-
-Time: ~15–30 minutes.
-
----
-
-## What you'll end up with
-
-| Where | What | Why |
-|---|---|---|
-| `<repo>/CLAUDE.md` | Short project hub | Claude reads it in every session |
-| `<repo>/.claude/conventions/*.md` | Stack, architecture, code style, design system, security | The rules Claude follows in this repo |
-| `<repo>/.claude/rules/*.md` | Rules for specific folders (optional) | Only loaded when those folders are touched |
-| `<repo>/.claude/settings.json` | Shared permissions | Safe commands allowed, secrets blocked |
-| `<repo>/AGENTS.md` | Same rules for Codex (optional) | Only if Codex also works in the repo |
-| Obsidian vault folder (optional) | `_index.md`, `decisions.md`, `sessions.md` | Long-term memory for `/resume`, `/compress`, `/preserve` |
-| `~/.claude/projects/<…>/memory/` (optional) | Seed preferences | How you like Claude to work with you |
-
-See `README.md` for how these layers fit together and
-`examples/acme-notes/` for a fully filled-in example.
-
----
+The assistant reads your repo, asks what it can't find out, runs the installer and
+fills in the files. You answer its questions and review the result.
 
 ## Before you start
 
-1. **The repo exists.** It can be empty or an existing codebase — the AI reads
-   what's there to ask fewer questions.
-2. **Commit or stash your work.** The installer never overwrites files, but a
-   clean git state makes the AI's changes easy to review (`git diff`).
-3. **Have these answers roughly in mind** (the AI will ask; "I don't know yet" is fine):
-   - What the project is and who it's for, in one or two sentences.
-   - Stack: framework, language, database, auth, hosting.
-   - Whether it has a UI (and if so: colors, fonts, breakpoints).
-   - Commit message format and language.
-   - Rules that must never be broken (e.g. "all DB access goes through X").
-   - Whether you use an Obsidian vault, and where.
-   - Whether Codex or another agent will also work in this repo.
-4. **Never paste secret values** (API keys, passwords, connection strings) to the
-   AI. It only needs variable *names*.
+1. **Commit or stash your work**, so its changes are easy to review.
+2. **Accept the trust prompt** by opening `claude` in the repo once. Until then the
+   project's `allow` rules don't apply.
+3. **Have rough answers** to these; "I don't know yet" is fine:
+   - What the project is and who it's for.
+   - Which commands prove a change is good (lint, types, tests).
+   - What looks wrong in the code but is on purpose, and what you keep correcting.
+   - What must never happen.
+   - Whether you use an Obsidian vault, and whether Codex also works in the repo.
+4. **Don't paste secret values.** The assistant only needs variable names.
 
----
+## The prompt
 
-## Steps
+The short way is `/nuevo-proyecto`, after running `new-project.sh --skill` once. It
+answers in your language. Without it, open your assistant in the project folder and paste this, with the `<…>` filled in:
 
-### 1. Open your AI assistant in the project folder
+```text
+Set up the Claude Code configuration for this project with my template.
 
-```bash
-cd <path-to-your-repo>
-claude            # or: codex
+Template: <ABSOLUTE PATH TO claude-project-template>
+Repo:     <ABSOLUTE PATH TO THIS REPO>
+Language for the files: <Spanish / English>
+
+Read AI_SETUP_INSTRUCTIONS.md in the template and follow it. Inspect the repo first
+and ask me only what you can't find there. Show me the installer's dry run before
+writing. Finish when check-config.sh reports 0 errors and verify.sh runs my real
+checks, and tell me what is still open. Don't commit.
 ```
 
-### 2. Paste the prompt below
+Add the lines that apply:
 
-Replace the values in `<…>` first.
+```text
+- Create the Obsidian memory (--vault). My vault projects live in: <PATH>
+- Codex also works in this repo (--codex).
+- Install the evals (--evals).
+- This repo already has a CLAUDE.md or an older version of this template: migrate it.
+- This document describes the project: <PATH>
+```
 
-### 3. Answer the questions
-
-The AI asks in small batches, grouped by topic, and proposes a default when it
-can infer one from your code. You can answer:
-- with the actual info,
-- "use your suggestion",
-- "skip" (the section is removed instead of left as a placeholder),
-- "later" (it leaves a `TODO` and lists it at the end).
-
-### 4. Approve the installer run
-
-The AI shows you a **dry run** of the installer (which files it would create)
-before writing anything. Approve it, or tell it what to change.
-
-### 5. Review what it wrote
-
-When the AI finishes it gives you a summary of every file and any open `TODO`s.
-Then:
+## Review what it wrote
 
 ```bash
-git status
 git diff
+.claude/scripts/check-config.sh
+./scripts/verify.sh
 ```
 
-Read `CLAUDE.md` and the files in `.claude/conventions/` once. They're short on
-purpose. If something is wrong, tell the AI ("the database is MySQL, not Postgres").
+Read `CLAUDE.md` once. For each line ask whether Claude would get it wrong without
+it; if not, delete it.
 
-### 6. Test it
+Then open a **new** Claude session and ask: *"What do you know about this project,
+and how do you know a change is done?"* It should answer without reading files.
 
-Open a **new** Claude session in the repo and ask:
+Commit `CLAUDE.md`, `REVIEW.md`, `.worktreeinclude`, `.gitignore`, `.claude/`,
+`scripts/verify.sh`, and `AGENTS.md` or `evals/` if you installed them.
 
-> What do you know about this project? What rules do you follow here?
+## Day to day
 
-It should describe your project and conventions without reading any files. If
-you set up the vault, run `/resume` — it should find the vault folder.
+| When | Do |
+|---|---|
+| The work is unclear or won't fit in one session | `/spec <idea>`, then a new session: "Implementa `specs/<file>.md`" |
+| A spec is implemented | "Usa spec-reviewer con `specs/<file>.md`" |
+| Before merging | `/code-review` |
+| You stop for the day | `/compress` |
+| A decision is worth keeping | `/preserve` |
+| You corrected Claude twice for the same thing | Add a line to `Trampas`, or a check to `verify.sh` |
+| You're about to switch topics | `/clear`, or a new session |
+| You change models | `/doctor prompt-audit`; see [`docs/models.md`](docs/models.md) |
+| The template improved | `git pull` in the template, then `/nuevo-proyecto` or `new-project.sh <repo> --upgrade` |
 
-### 7. Commit
-
-Commit `CLAUDE.md`, `AGENTS.md` (if kept), `.claude/` and `.gitignore`.
-`.claude/settings.local.json` and `.claude/worktrees/` stay ignored.
-The AI won't commit for you unless you ask it to.
-
----
-
-## The prompt to paste
-
-```text
-Set up Claude Code configuration for this project using my template.
-
-Template folder: <ABSOLUTE PATH TO claude-project-template>
-Project repo:    <ABSOLUTE PATH TO THIS REPO>
-
-Before doing anything, read these files in the template folder, in this order:
-1. AI_SETUP_INSTRUCTIONS.md  — your step-by-step procedure. Follow it exactly.
-2. README.md                 — how the system works and what goes in each file.
-3. examples/acme-notes/      — what a finished setup looks like.
-
-Then follow AI_SETUP_INSTRUCTIONS.md phase by phase:
-- Inspect my repo first and only ask me what you can't find out yourself.
-- Ask your questions in small batches and propose defaults when you can.
-- Show me the installer dry run before writing any file.
-- Never overwrite existing files, never print secret values, never commit.
-- Finish with the validation checklist and a summary of what you wrote and
-  what's still TODO.
-
-Write the content of the project files in <LANGUAGE, e.g. Spanish / English>.
-```
-
-### Optional add-ons to the prompt
-
-Append any of these lines if they apply:
-
-```text
-- Also create the Obsidian vault folder (use --vault). My vault projects live in: <PATH>
-- Also seed the memory folder with the generic preferences (use --memory).
-- Codex also works in this repo: set up AGENTS.md as described in README §6.
-- This repo has no UI: remove design-system.md.
-- Here is a document describing the project, use it to answer what you can: <PATH>
-```
-
----
-
-## Updating later
-
-Conventions change. You don't need the setup procedure again — just tell
-Claude in the repo:
-
-> Update `.claude/conventions/<file>.md`: <what changed>.
-
-For a decision worth remembering, use `/preserve`; at the end of a work session,
-`/compress`.
-
----
+`/compress` and `/preserve` come with `new-project.sh --global`, once per machine.
 
 ## Troubleshooting
 
-| Symptom | Likely cause | Fix |
-|---|---|---|
-| New session doesn't know the project | `CLAUDE.md` missing or not at the repo root | Make sure it's at `<repo>/CLAUDE.md` |
-| A convention is ignored | Its `@` line is missing from `CLAUDE.md` | Add `@.claude/conventions/<file>.md` |
-| `/resume` can't find the vault | Heading renamed or path wrong | The heading must be exactly `## Memoria persistente (Obsidian)` |
-| Codex ignores the conventions | `@` lines inside `AGENTS.md` | Codex doesn't expand them; list the files as "read X before…" |
-| Rules for one folder never apply | `paths:` glob doesn't match real folders | Fix the glob in `.claude/rules/<file>.md` |
-| Sessions feel slow / context fills fast | Too much always-loaded text | Keep `CLAUDE.md` + conventions under ~400 lines; move long docs to the vault |
+| Symptom | Cause and fix |
+|---|---|
+| Claude doesn't know the project | Run `/memory` to see what loaded. `CLAUDE.md` must be at the repo root |
+| A rule is ignored | `check-config.sh`: usually an import is missing or a `paths:` glob matches nothing |
+| The closing hook never runs | `CHECKS` in `scripts/verify.sh` is empty, or the folder isn't a git repo |
+| It runs and is slow | Move end-to-end tests and builds to CI. Lint, types and unit tests are enough |
+| Every shell command is blocked | `jq` is missing. The secrets guard blocks when it can't check |
+| A harmless command is blocked | Reword it, or run it yourself. If it repeats, adjust `guard-secrets.sh` |
+| It keeps asking for permission | Accept trust, then add your safe commands to `allow` |
+| Last session's summary doesn't appear | The heading `## Memoria persistente (Obsidian)` or the path under it changed |
+| `/nuevo-proyecto` doesn't appear | Run `new-project.sh --skill` again: the template folder was moved. Then open a new session |
+| Codex ignores the conventions | There's an `@` line in `AGENTS.md`; write "read X before…" |

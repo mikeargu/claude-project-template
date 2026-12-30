@@ -4,40 +4,21 @@
 | --- | --- | --- |
 | `NEXT_PUBLIC_APP_URL` | ✅ | — |
 | `NEXT_PUBLIC_SENTRY_DSN` | ✅ | — |
-| `DATABASE_URL` | ❌ NUNCA | ✅ solo aquí |
-| `AUTH_SECRET` | ❌ NUNCA | ✅ solo aquí |
-| `AUTH_GOOGLE_SECRET` | ❌ NUNCA | ✅ solo aquí |
-| `EMAIL_API_KEY` | ❌ NUNCA | ✅ solo aquí |
+| `DATABASE_URL` | ❌ | ✅ |
+| `AUTH_SECRET` | ❌ | ✅ |
+| `AUTH_GOOGLE_SECRET` | ❌ | ✅ |
+| `EMAIL_API_KEY` | ❌ | ✅ |
 
-# Reglas de seguridad
+Para ver qué variables hay, sin valores: `.claude/scripts/env-names.sh .env.local`
+(con `--missing .env.example` lista las que faltan). Si una credencial llega a
+aparecer en la terminal o en el chat, dilo enseguida para rotarla.
 
-## Autorización
-- Toda Server Action empieza con `requireMember(workspaceId, role)` de `src/lib/permissions.ts`.
-- Un enlace compartido da acceso de solo lectura a UNA nota; nunca a la carpeta ni al workspace.
+# Autorización
+- Toda Server Action empieza con `requireMember(workspaceId, role)`.
 - Los IDs que llegan del cliente se verifican contra el workspace de la sesión.
+- Un enlace compartido da lectura de una nota; nunca de la carpeta ni del workspace.
+- El plan y sus límites se leen de la base de datos, nunca del body.
 
-## Nunca confiar en el cliente
-- El plan y los límites del workspace (nº de miembros, almacenamiento) se leen de la BD,
-  nunca del body de la request.
-
-## Inspeccionar archivos de entorno
-- Nunca imprimir `.env.local`. Solo nombres:
-  ```bash
-  sed 's/=.*/=<valor>/' .env.local | grep -v '^#'
-  ```
-
-## Contenido de usuario
-- El HTML de las notas se sanea en el servidor antes de guardarlo (lista blanca de etiquetas).
-- Nunca `dangerouslySetInnerHTML` con contenido sin sanear.
-
-## Logging
-- Sentry con `sendDefaultPii: false`; nunca adjuntar el contenido de una nota a un evento.
-
-## CI/CD
-- Actions pineadas a SHA de 40 caracteres.
-- `permissions: contents: read` al nivel superior del workflow.
-- `pnpm audit --prod --audit-level=moderate` en cada PR.
-
-## Supply chain
-- Un solo `pnpm-lock.yaml` en la raíz.
-- Versiones exactas (sin `^`) en `next`, `next-auth`, `drizzle-orm`.
+# Contenido y logs
+- El HTML de las notas se sanea en el servidor antes de guardarlo, con lista blanca de etiquetas.
+- Sentry con `sendDefaultPii: false`; el contenido de una nota nunca va en un evento.

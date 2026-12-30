@@ -1,0 +1,5 @@
+# Archivos ignorados por git que Claude Code copia a cada worktree nuevo.
+# Sin esto, un worktree arranca sin variables de entorno y la app no levanta.
+.env
+.env.local
+.env.*.local

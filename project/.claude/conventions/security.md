@@ -1,10 +1,10 @@
 <!--
 QUÉ PONER:
-- Tabla de variables de entorno: solo NOMBRES, nunca valores, y dónde puede vivir
-  cada una (cliente / servidor / secret de deploy).
-- Reglas de seguridad propias del proyecto. Las de abajo son una base genérica:
-  borra las que no apliquen.
-Ver examples/acme-notes/.claude/conventions/security.md.
+- La tabla de variables: solo NOMBRES, y dónde puede vivir cada una.
+- El modelo de autorización del proyecto.
+Lo que ya se fuerza por mecanismo no necesita prosa: settings.json y el hook
+guard-secrets impiden leer archivos .env y claves.
+Ver examples/acme-notes/.claude/conventions/security.md en el template.
 -->
 
 # Variables de entorno
@@ -12,40 +12,16 @@ Ver examples/acme-notes/.claude/conventions/security.md.
 | Variable | Cliente | Servidor / secret de deploy |
 | --- | --- | --- |
 | `TODO_PUBLIC_VAR` | ✅ | — |
-| `TODO_SECRET` | ❌ NUNCA | ✅ solo aquí |
+| `TODO_SECRET` | ❌ | ✅ |
 
-# Reglas de seguridad
+Para ver qué variables hay, sin valores: `.claude/scripts/env-names.sh .env.local`
+(con `--missing .env.example` lista las que faltan). Si una credencial llega a
+aparecer en la terminal o en el chat, dilo enseguida para rotarla.
 
-## Generales
-- Secretos (claves privadas, tokens, API keys, cadenas de conexión) NUNCA en código de cliente.
-- Autorización comprobada en el servidor en cada operación, no solo en la UI.
-- Rate limiting en endpoints de auth y pagos.
+# Autorización
+- Sesión y permisos se comprueban en el servidor en cada operación. TODO: dónde
+- Todo valor que represente un beneficio (precio, saldo, límite, rol) se calcula en el servidor; el cliente solo manda IDs.
 
-## Nunca confiar en el cliente
-- Cualquier valor que represente un beneficio (puntos, créditos, descuentos,
-  permisos) se calcula en el servidor. El cliente solo manda IDs.
-
-## Inspeccionar archivos de entorno
-- Nunca imprimir un `.env` confiando en un regex de enmascarado.
-- Para ver qué variables hay, solo nombres:
-  ```bash
-  sed 's/=.*/=<valor>/' .env.local | grep -v '^#'
-  ```
-- Para comprobar un valor, un test booleano:
-  ```bash
-  grep -q "algo-esperado" .env.local && echo OK || echo "sin actualizar"
-  ```
-- Si una credencial se expone: decirlo de inmediato y rotarla.
-
-## Logging
-- No serializar headers (`Authorization`, `Cookie`) ni bodies en logs.
-- No mandar mensajes de error de la BD al navegador.
-
-## CI/CD
-- Actions de terceros pineadas a SHA, no a tags.
-- Permisos mínimos del token de CI (`contents: read`).
-- Auditoría de dependencias de producción en cada PR.
-
-## Supply chain
-- Un solo lockfile en la raíz.
-- Versiones exactas en dependencias críticas: TODO lista.
+# Logs y errores
+- Sin headers `Authorization` o `Cookie`, ni bodies completos.
+- Los errores de la base de datos no llegan al navegador.
